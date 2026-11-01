@@ -339,7 +339,7 @@ def page_fixer(pdf, url, api_key, model, dpi):
         print("Unfinished pages fixed")
 
     else:
-        print("Markdown was fully converted")
+        print("Markdown was fully converted\n")
 
     pattern_for_none = r"<!--\s*Page\s+(\d+)\s*-->\s*none\s*<!--\s*End of\s+\1\s*-->"
     pages_to_fix     = re.findall(pattern = pattern_for_none, string = md_content, flags = re.IGNORECASE)
@@ -370,7 +370,7 @@ def page_fixer(pdf, url, api_key, model, dpi):
         print("Empty pages fixed")
 
     else:
-        print("Markdown has no empty pages")
+        print("Markdown has no empty pages\n")
 
     document.close()
 
