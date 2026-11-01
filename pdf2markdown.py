@@ -188,7 +188,7 @@ def pdf2md(pdf, dpi, url, api_key, model):
     minutes        = int(time_2_convert // 60) # How many "60"s fit inside time_2_convert
     seconds        = int(time_2_convert % 60)  # Mod(60)
 
-    print(f"Conversion took {minutes}:{seconds}\n")
+    print(f"Conversion took {minutes}:{seconds:02d}\n")
 
 #################################################
 ##################  API Picker ##################
