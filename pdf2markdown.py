@@ -296,6 +296,84 @@ def api_picker():
 
     return picked_api
 
+#################################################
+################## Page Fixer ###################
+#################################################
+
+def page_fixer(pdf, url, api_key, model, dpi):
+
+    document, total_pdf_pages = pdf2doc(PDF = pdf)
+
+    md_path   = f"{pdf.stem}.md"
+
+    with open(md_path, "r", encoding = "utf-8") as md_file:
+        md_content = md_file.read()
+
+    pattern_for_unfinished = r"<!--\s*Page\s+(\d+)\s*-->"
+
+    found_pages  = re.findall(pattern = pattern_for_unfinished, string = md_content)
+
+    if found_pages:
+        total_md_pages  = max([int(p) for p in found_pages])
+    else:
+        total_md_pages = 0
+
+    if total_md_pages < total_pdf_pages:
+
+        missing_pages = list(range(total_md_pages, total_pdf_pages))
+
+        for page in missing_pages:
+            full_page_content = api_connect(
+                url        = url,
+                api_key    = api_key,
+                model      = model,
+                document   = document,
+                dpi        = dpi,
+                page_count = total_pdf_pages,
+                page       = page
+            )
+            save2md(document = full_page_content, filename = pdf)
+
+        with open(md_path, "r", encoding = "utf-8") as md_file:
+            md_content = md_file.read()
+        print("Unfinished pages fixed")
+
+    else:
+        print("Markdown was fully converted")
+
+    pattern_for_none = r"<!--\s*Page\s+(\d+)\s*-->\s*none\s*<!--\s*End of\s+\1\s*-->"
+    pages_to_fix     = re.findall(pattern = pattern_for_none, string = md_content, flags = re.IGNORECASE)
+
+    if pages_to_fix:
+        pages_to_fix = [int(p) for p in pages_to_fix]
+    else:
+        pages_to_fix = []
+
+    if pages_to_fix:
+        for page in pages_to_fix:
+            full_page_content = api_connect(
+                url        = url,
+                api_key    = api_key,
+                model      = model,
+                document   = document,
+                dpi        = dpi,
+                page_count = total_pdf_pages,
+                page       = page - 1
+            )
+
+            specific_none_pattern = rf"<!--\s*Page\s+{page}\s*-->\s*none\s*<!--\s*End of\s+{page}\s*-->\s*"
+            
+            md_content = re.sub(specific_none_pattern, lambda _: full_page_content, md_content)
+
+            with open(md_path, "w", encoding = "utf-8") as md_file:
+                md_file.write(md_content)
+        print("Empty pages fixed")
+
+    else:
+        print("Markdown has no empty pages")
+
+    document.close()
+
 ##################################################################################################
 ##################################################################################################
 
