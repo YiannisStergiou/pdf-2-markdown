@@ -48,6 +48,94 @@ def save2md(document, filename):
         final_markdown.write(document)
 
 ###################################################
+##################  API Connect  ##################
+###################################################
+
+def api_connect(url, api_key, model, document, dpi, page_count, page):
+
+    # Conencting with the API
+    client = OpenAI(base_url = url, api_key  = api_key)
+    
+    # Timer
+    start_time = time.time()
+
+    print(f"Page {page + 1}/{page_count} scan in proccess . . .")
+
+    # Base 64 String
+    string = doc2base64(document = document[page], DPI = dpi)
+
+    response_OCR = client.chat.completions.create(
+        model       = model,
+        messages    = [
+            {
+                "role": "system",
+                "content": (
+                    "You are an expert document OCR analyst. Your sole mission is to extract the text "
+                    "from the provided images with 100% accuracy, faithfully preserving its original structure, "
+                    "paragraphs, and formatting.\n\n"
+                    "**CRITICAL RULES:**\n"
+                    "1. DO NOT translate the text. Extract it exactly in its ORIGINAL language.\n"
+                    "2. Do not add your own comments, introductions, or explanations. Output ONLY the extracted text.\n"
+                    "3. Do not enclose the output in Markdown code blocks (```). Return pure, raw Markdown text.\n"
+                    "4. If the image is completely empty or contains no text, output ONLY this exact string: <!-- Page Empty -->\n"
+                    "5. When encountering mathematical equations, formulas, or symbols, you MUST format them strictly using LaTeX. Use `$` or '$$' appropriately where needed.\n"
+                    "6. When encountering URLs or web links, you MUST format them as clickable HTML tags (e.g., `<a href=\"URL\">URL</a>`).\n"
+                    "7. When encountering Images, Graphics, Signatures, Stamps, Graphs and anything that is not necessarily text or characters, "
+                    "try to describe it. If you can not describe it, ignore it.\n\n"
+                    "**MARKDOWN FORMATTING:**\n"
+                    "Use standard Markdown tools (bold, italics, tables, lists, `#` headers) exclusively "
+                    "to visually and structurally replicate the original document as closely as possible."
+                )
+            },
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Extract the text from this document image following the system rules."
+                    },
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:image/png;base64,{string}"}
+                    }
+                ]
+            }
+        ],
+        temperature       = 0.2
+    )
+    # Time
+    end_time  = time.time()
+
+    # Totel Seconds for one page OCR
+    total_sec = end_time - start_time
+  
+    print(f"API time: {total_sec:.1f} seconds")
+
+    # API Response stored as text
+    markdown_text     = response_OCR.choices[0].message.content
+
+    # Total Prompt & Completion Tokens
+    prompt_tokens     = response_OCR.usage.prompt_tokens
+    completion_tokens = response_OCR.usage.completion_tokens
+    total_tokens      = response_OCR.usage.total_tokens
+
+    print(f"Prompt Tokens:   {prompt_tokens}")
+    print(f"Response Tokens: {completion_tokens}")
+    print(f"Total Tokens:    {total_tokens}")
+
+    # Header, Footer and page count
+    page_num          = f"{page + 1}"
+    header            = f"<!--  Page {page_num}  -->"
+    footer            = f"<!-- End of {page_num} -->"
+
+    # Full page content construction
+    full_page_content = f"{header}\n\n{markdown_text}\n\n{footer}\n\n"
+
+    print(". . . done\n")
+
+    return full_page_content
+
+###################################################
 #############  ocr_function function  #############
 ###################################################
 
@@ -55,9 +143,6 @@ def save2md(document, filename):
 # Outputs the pdf as a string
 
 def ocr_function(pdf, dpi, url, api_key, model):
-
-    # Conencting with the API
-    client = OpenAI(base_url = url, api_key  = api_key)
 
     document, page_count = pdf2doc(PDF = pdf)
 
@@ -71,84 +156,16 @@ def ocr_function(pdf, dpi, url, api_key, model):
 
     for page in range(page_count):
 
-        # Timer
-        start_time = time.time()
+        full_page_content = api_connect(url        = url,
+                                        api_key    = api_key,
+                                        model      = model,
+                                        document   = document,
+                                        dpi        = dpi,
+                                        page_count = page_count,
+                                        page       = page
+                                    )
 
-        print(f"Page {page + 1}/{page_count} scan in proccess . . .")
-
-        # Base 64 String
-        string = doc2base64(document = document[page], DPI = dpi)
-
-        response_OCR = client.chat.completions.create(
-            model       = model,
-            messages    = [
-                {
-                    "role": "system",
-                    "content": (
-                        "You are an expert document OCR analyst. Your sole mission is to extract the text "
-                        "from the provided images with 100% accuracy, faithfully preserving its original structure, "
-                        "paragraphs, and formatting.\n\n"
-                        "**CRITICAL RULES:**\n"
-                        "1. DO NOT translate the text. Extract it exactly in its ORIGINAL language.\n"
-                        "2. Do not add your own comments, introductions, or explanations. Output ONLY the extracted text.\n"
-                        "3. Do not enclose the output in Markdown code blocks (```). Return pure, raw Markdown text.\n"
-                        "4. If the image is completely empty or contains no text, output ONLY this exact string: <!-- Page Empty -->\n"
-                        "5. When encountering mathematical equations, formulas, or symbols, you MUST format them strictly using LaTeX. Use `$` or '$$' appropriately where needed.\n"
-                        "6. When encountering URLs or web links, you MUST format them as clickable HTML tags (e.g., `<a href=\"URL\">URL</a>`).\n"
-                        "7. When encountering Images, Graphics, Signatures, Stamps, Graphs and anything that is not necessarily text or characters, "
-                        "try to describe it. If you can not describe it, ignore it.\n\n"
-                        "**MARKDOWN FORMATTING:**\n"
-                        "Use standard Markdown tools (bold, italics, tables, lists, `#` headers) exclusively "
-                        "to visually and structurally replicate the original document as closely as possible."
-                    )
-                },
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": "Extract the text from this document image following the system rules."
-                        },
-                        {
-                            "type": "image_url",
-                            "image_url": {"url": f"data:image/png;base64,{string}"}
-                        }
-                    ]
-                }
-            ],
-            temperature       = 0.2
-        )
-        # Time
-        end_time  = time.time()
-
-        # Totel Seconds for one page OCR
-        total_sec = end_time - start_time
-  
-        print(f"API time: {total_sec:.1f} seconds")
-
-        # API Response stored as text
-        markdown_text     = response_OCR.choices[0].message.content
-
-        # Total Prompt & Completion Tokens
-        prompt_tokens     = response_OCR.usage.prompt_tokens
-        completion_tokens = response_OCR.usage.completion_tokens
-        total_tokens      = response_OCR.usage.total_tokens
-
-        print(f"Prompt Tokens:   {prompt_tokens}")
-        print(f"Response Tokens: {completion_tokens}")
-        print(f"Total Tokens:    {total_tokens}")
-
-        # Header, Footer and page count
-        page_num          = f"{page + 1}"
-        header            = f"<!--  Page {page_num}  -->"
-        footer            = f"<!-- End of {page_num} -->"
-
-        # Full page content construction
-        full_page_content = f"{header}\n\n{markdown_text}\n\n{footer}\n\n"
-
-        # Εδώ θα μπει η συνάρτηση save2md
         save2md(document = full_page_content, filename = pdf)
-        print(". . . done\n")
 
     document.close()
 
