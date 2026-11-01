@@ -413,7 +413,7 @@ if __name__ == "__main__":
                 # '-1' : To convert every PDF in the folder
                 # '-2' : To convert every PDF skipping every already converted PDF
                 # '0'  : To Exit the Program
-                raw_user_input = input("\nPick a pdf to convert into Markdown.\n-1: Convert All\n-2: Convert All (Skip already converted)\n0: Exit\n")
+                raw_user_input = input("\nPick a pdf to convert into Markdown.\n-1: Convert All\n-2: Convert All (Skip already converted & Scan for Errors)\n0: Exit\n")
 
                 # Check if User Intput for PDF pick was wrong
                 try:
