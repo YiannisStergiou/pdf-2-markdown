@@ -385,7 +385,7 @@ if __name__ == "__main__":
         print(banner_block)
         print("© 2026 Ioannis Stergiou | Licensed under MIT\n")
 
-        # Scans for all pdf in the folder
+        # Scans for all pdf and md in the folder
         pdf_files_list = list(Path(".").glob("*.pdf"))
         md_files_list  = list(Path(".").glob("*.md"))
 
@@ -393,7 +393,6 @@ if __name__ == "__main__":
         for markdown in md_files_list:
             md_files_stem.append(markdown.stem)
 
-        #
         if not pdf_files_list:
             print("ERROR: No PDFs in this folder")
         else:
