@@ -489,8 +489,15 @@ if __name__ == "__main__":
                                     pdf     = pdf.name,
                                     dpi     = user_input_dpi
                                 )
-                            else:
-                                print(f"{pdf.name} skipped")
+                            elif pdf.stem in md_files_stem:
+                                print(f"[ {index + 1} ] {pdf.name}, is getting scanned for errors using {picked_api['model']} . . .\n")
+                                page_fixer(
+                                    pdf     = pdf,
+                                    url     = picked_api["url"],
+                                    api_key = picked_api["api_key"],
+                                    model   = picked_api["model"],
+                                    dpi     = user_input_dpi,
+                                )
 
                     # In case User wants to Convers a specific PDF into Markdown in the folder
                     else:
