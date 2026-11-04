@@ -363,7 +363,7 @@ def page_fixer(pdf, url, api_key, model, dpi):
 
             specific_none_pattern = rf"<!--\s*Page\s+{page}\s*-->\s*none\s*<!--\s*End of\s+{page}\s*-->\s*"
             
-            md_content = re.sub(specific_none_pattern, lambda _: full_page_content, md_content)
+            md_content = re.sub(specific_none_pattern, lambda _: full_page_content, md_content, flags = re.IGNORECASE)
 
             with open(md_path, "w", encoding = "utf-8") as md_file:
                 md_file.write(md_content)
