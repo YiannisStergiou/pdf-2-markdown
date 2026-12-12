@@ -25,7 +25,7 @@ def pdf2doc(PDF):
 
 def doc2base64(document, DPI):
     # PDF page converts to PNG
-    pic = document.get_pixmap(dpi = DPI, colorspace = pymupdf.csGRAY)
+    pic = document.get_pixmap(dpi = DPI, colorspace = pymupdf.csRGB)
 
     # Raw pixels to PNG format
     pic_bytes = pic.tobytes("png")
