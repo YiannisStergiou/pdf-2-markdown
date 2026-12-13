@@ -95,8 +95,11 @@ def api_connect(url, api_key, model, document, dpi, page_count, page):
                         "text": "Extract the text from this document image following the system rules."
                     },
                     {
-                        "type": "image_url",
-                        "image_url": {"url": f"data:image/png;base64,{string}"}
+                        "type"      : "image_url",
+                        "image_url" : {
+                            "url"    : f"data:image/png;base64,{string}",
+                            "detail" : "high"
+                            }
                     }
                 ]
             }
