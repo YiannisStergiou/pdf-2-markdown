@@ -104,9 +104,9 @@ def api_connect(url, api_key, model, document, dpi, page_count, page):
                 ]
             }
         ],
-        temperature       = 0.2
+        temperature = 0.2
     )
-    # Time
+    
     end_time  = time.time()
 
     # Totel Seconds for one page OCR
